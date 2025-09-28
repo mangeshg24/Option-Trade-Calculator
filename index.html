@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Options Risk & Reward Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f6; /* Lighter background for professionalism */
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+        input[type="number"], select {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            width: 100%;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="number"]:focus, select:focus {
+            border-color: #4f46e5; /* Deeper indigo focus */
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+        }
+        /* Standard result box styling */
+        .result-box {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            margin-top: 0.25rem;
+            font-weight: 600;
+            line-height: 1.25; /* Ensure single line readability */
+            display: flex;
+            align-items: center;
+        }
+        .result-label {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+        
+        /* Custom colors for results - Lighter and less saturated */
+        .risk-color { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; } /* Light Red */
+        .reward-color { background-color: #f0fdf4; color: #15803d; border: 1px solid #86efac; } /* Light Green */
+        .neutral-color { background-color: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; } /* Light Blue/Neutral */
+        .break-even-color { background-color: #fefce8; color: #b45309; border: 1px solid #fcd34d; } /* Light Amber */
+
+        /* Enhanced style for the final monthly P/L result */
+        .final-result-box {
+            padding: 1.25rem 1.5rem;
+            font-size: 1.75rem; /* Large font for emphasis */
+            font-weight: 700;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        /* Specific alignment for P/L labels */
+        .pl-label {
+             font-size: 1rem;
+             font-weight: 700;
+             color: #1f2937;
+             text-align: center;
+        }
+    </style>
+
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-5xl">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-8">
+            Options Trading Risk & Profit Planner
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- INPUT SECTION -->
+            <div class="card p-6 lg:col-span-1">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-indigo-700">Trade Setup</h2>
+                
+                <div class="space-y-4">
+                    <!-- Entry Price -->
+                    <div>
+                        <label for="entryPrice" class="result-label block mb-1">Entry Price (Premium in ₹)</label>
+                        <input type="number" id="entryPrice" value="100" min="1" step="0.05" oninput="calculateTrade()">
+                    </div>
+
+                    <!-- Stop Loss Points -->
+                    <div>
+                        <label for="slPoints" class="result-label block mb-1">Stop Loss (SL) Points Risk (Points)</label>
+                        <input type="number" id="slPoints" value="20" min="0.01" step="0.05" oninput="calculateTrade()">
+                    </div>
+
+                    <!-- Desired RR Ratio -->
+                    <div>
+                        <label for="rrRatio" class="result-label block mb-1">Desired R:R Ratio (e.g., 2 for 1:2)</label>
+                        <input type="number" id="rrRatio" value="1" min="0.5" step="0.1" oninput="calculateTrade()">
+                    </div>
+
+                    <!-- Lot Size -->
+                    <div>
+                        <label for="lotSize" class="result-label block mb-1">Contract Lot Size (Units)</label>
+                        <input type="number" id="lotSize" value="75" min="1" step="1" oninput="calculateTrade()">
+                    </div>
+                </div>
+
+                <h2 class="text-xl font-semibold mt-8 mb-4 border-b pb-2 text-indigo-700">Monthly Projections Inputs</h2>
+                <div class="space-y-4">
+                    <!-- Win Rate -->
+                    <div>
+                        <label for="winRate" class="result-label block mb-1">Estimated Win Rate (%)</label>
+                        <input type="number" id="winRate" value="50" min="0" max="100" step="1" oninput="calculateTrade()">
+                    </div>
+
+                    <!-- Monthly Trades -->
+                    <div>
+                        <label for="monthlyTrades" class="result-label block mb-1">Estimated Trades Per Month</label>
+                        <input type="number" id="monthlyTrades" value="22" min="1" step="1" oninput="calculateTrade()">
+                    </div>
+                </div>
+                
+                <!-- Subtly added developer credit and motivational text -->
+                <div class="mt-4 text-center">
+                    <p class="text-xs text-gray-500 italic mb-2">
+                        Developed by: Mangeshh Gaykar
+                    </p>
+                    <p class="text-xs font-semibold text-indigo-600 leading-tight">
+                        मार्केट को समझो, पीछे मत भागो <br> मौके खुद आपके पास आएंगे।
+                    </p>
+                </div>
+                
+            </div>
+
+            <!-- OUTPUT SECTION - TRADE METRICS AND MONTHLY PROJECTION -->
+            <div class="card p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2 text-indigo-700">Calculated Trade Metrics</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <!-- Stop Loss Price -->
+                    <div>
+                        <div class="result-label">Stop Loss (SL) Price</div>
+                        <div id="slPrice" class="result-box risk-color">₹ 0.00</div>
+                    </div>
+
+                    <!-- Target Points -->
+                    <div>
+                        <div class="result-label">Target Points Required</div>
+                        <div id="targetPoints" class="result-box reward-color">0.00 Points</div>
+                    </div>
+
+                    <!-- Target Price -->
+                    <div>
+                        <div class="result-label">Target Price</div>
+                        <div id="targetPrice" class="result-box reward-color">₹ 0.00</div>
+                    </div>
+                    
+                    <!-- Risk (per unit) -->
+                    <div>
+                        <div class="result-label">Risk Per Unit</div>
+                        <div id="riskPerUnit" class="result-box risk-color">₹ 0.00</div>
+                    </div>
+
+                    <!-- Total Risk (per trade) -->
+                    <div>
+                        <div class="result-label">Total Risk (per Lot)</div>
+                        <div id="totalRisk" class="result-box risk-color">₹ 0.00</div>
+                    </div>
+
+                    <!-- Total Reward (per trade) -->
+                    <div>
+                        <div class="result-label">Total Reward (per Lot)</div>
+                        <div id="totalReward" class="result-box reward-color">₹ 0.00</div>
+                    </div>
+
+                    <!-- Achieved RR Ratio -->
+                    <div class="md:col-span-2">
+                        <div class="result-label">Achieved Risk-Reward Ratio (R:R)</div>
+                        <div id="achievedRR" class="result-box neutral-color">1 : 0.00</div>
+                    </div>
+                </div>
+
+                <h2 class="text-xl font-semibold mt-8 mb-4 border-b pb-2 text-indigo-700">Hypothetical Monthly P/L (Rupees)</h2>
+
+                <!-- Monthly Projection Grid (Fixed to 2x1 layout for desktop/tablet) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Expected Gross Profit (Rupees) -->
+                    <div>
+                        <div class="pl-label">Gross Profit (₹)</div>
+                        <div id="grossRupeesGained" class="result-box reward-color justify-center">₹ 0.00</div>
+                    </div>
+
+                    <!-- Expected Gross Loss (Rupees) -->
+                    <div>
+                        <div class="pl-label">Gross Loss (₹)</div>
+                        <div id="grossRupeesLost" class="result-box risk-color justify-center">₹ 0.00</div>
+                    </div>
+
+                    <!-- Actual Net P/L (Rupees) - Spans both columns and pushes down -->
+                    <div class="sm:col-span-2 mt-4">
+                        <div class="pl-label">Actual Net P/L (₹)</div>
+                        <div id="monthlyRupees" class="final-result-box break-even-color">₹ 0.00</div>
+                    </div>
+                </div>
+
+                <!-- Removed Advisory Text Box (Empty area created here) -->
+            </div>
+        </div>
+
+        <!-- Centralized Advisory Footer removed -->
+        
+    </div>
+
+    <script>
+        // Utility function for rounding
+        const round = (num, decimalPlaces = 2) => {
+            if (typeof num !== 'number' || isNaN(num)) return 0;
+            // Handle negative zero case
+            if (num === -0) return 0; 
+            const factor = Math.pow(10, decimalPlaces);
+            return Math.round(num * factor) / factor;
+        };
+
+        // Main calculation function
+        function calculateTrade() {
+            // 1. Get Inputs
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
+            const slPoints = parseFloat(document.getElementById('slPoints').value) || 0;
+            const desiredRR = parseFloat(document.getElementById('rrRatio').value) || 0;
+            const lotSize = parseInt(document.getElementById('lotSize').value) || 0;
+            const winRatePercent = parseFloat(document.getElementById('winRate').value) || 0;
+            const monthlyTrades = parseInt(document.getElementById('monthlyTrades').value) || 0;
+
+            // Simple validation
+            if (slPoints <= 0 || desiredRR <= 0 || lotSize <= 0 || entryPrice <= 0) {
+                // Reset all outputs if inputs are invalid/zero
+                const zeroRupees = '₹ 0.00';
+                document.getElementById('slPrice').textContent = zeroRupees;
+                document.getElementById('targetPoints').textContent = '0.00 Points';
+                document.getElementById('targetPrice').textContent = zeroRupees;
+                document.getElementById('riskPerUnit').textContent = zeroRupees;
+                document.getElementById('totalRisk').textContent = zeroRupees;
+                document.getElementById('totalReward').textContent = zeroRupees;
+                document.getElementById('achievedRR').textContent = '1 : 0.00';
+                
+                // Reset monthly projection outputs (Rupees)
+                document.getElementById('grossRupeesGained').textContent = zeroRupees;
+                document.getElementById('grossRupeesLost').textContent = zeroRupees;
+                document.getElementById('monthlyRupees').textContent = zeroRupees;
+                return;
+            }
+
+            // --- A. Trade Metrics Calculation ---
+            const slPrice = round(entryPrice - slPoints);
+            const riskPerUnit = slPoints;
+            const targetPoints = round(slPoints * desiredRR);
+            const targetPrice = round(entryPrice + targetPoints);
+            const achievedRR = round(targetPoints / slPoints, 2);
+            const totalRisk = round(slPoints * lotSize);
+            const totalReward = round(targetPoints * lotSize);
+
+            // --- B. Monthly Projection Calculation ---
+            
+            const winRate = winRatePercent / 100;
+            const lossRate = 1 - winRate;
+
+            // Expected Wins/Losses (as fraction of trades)
+            const expectedWins = monthlyTrades * winRate;
+            const expectedLosses = monthlyTrades * lossRate;
+            
+            // Gross Points
+            const grossPointsGained = expectedWins * targetPoints;
+            const grossPointsLost = expectedLosses * slPoints;
+
+            // Gross Rupee Calculations
+            const grossRupeesGained = round(grossPointsGained * lotSize);
+            const grossRupeesLost = round(grossPointsLost * lotSize); // Always a positive display value
+            
+            // Net Monthly Profit in Rupees (Actual P/L)
+            const monthlyRupees = round(grossRupeesGained - grossRupeesLost);
+
+            // --- C. Update DOM ---
+
+            // Trade Metrics
+            document.getElementById('slPrice').textContent = `₹ ${slPrice.toFixed(2)}`;
+            document.getElementById('targetPoints').textContent = `${targetPoints.toFixed(2)} Points`;
+            document.getElementById('targetPrice').textContent = `₹ ${targetPrice.toFixed(2)}`;
+            
+            document.getElementById('riskPerUnit').textContent = `₹ ${riskPerUnit.toFixed(2)}`;
+            document.getElementById('totalRisk').textContent = `₹ ${totalRisk.toFixed(2)}`;
+            document.getElementById('totalReward').textContent = `₹ ${totalReward.toFixed(2)}`;
+            
+            document.getElementById('achievedRR').textContent = `1 : ${achievedRR.toFixed(2)}`;
+            
+            // Monthly Projections (Rupees)
+            document.getElementById('grossRupeesGained').textContent = `₹ ${grossRupeesGained.toFixed(2)}`;
+            document.getElementById('grossRupeesLost').textContent = `₹ ${grossRupeesLost.toFixed(2)}`;
+            
+            const monthlyRupeesElement = document.getElementById('monthlyRupees');
+            monthlyRupeesElement.textContent = `₹ ${monthlyRupees.toFixed(2)}`;
+
+            // Dynamic coloring and class update for final Actual Net P/L (Rupees)
+            monthlyRupeesElement.classList.remove('reward-color', 'risk-color', 'neutral-color', 'break-even-color');
+            if (monthlyRupees > 0) {
+                monthlyRupeesElement.classList.add('reward-color'); // Green for Profit
+            } else if (monthlyRupees < 0) {
+                monthlyRupeesElement.classList.add('risk-color'); // Red for Loss
+            } else {
+                monthlyRupeesElement.classList.add('break-even-color'); // Amber for Break Even
+            }
+        }
+
+        // Initialize calculation on load
+        window.onload = calculateTrade;
+    </script>
+
+</body>
+</html>
